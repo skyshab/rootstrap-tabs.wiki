@@ -1,81 +1,97 @@
-The Tabs module allows you to create a tabbed interface within sections in the customizer control panel. 
-There is also the option to add a preview device trigger when opening a tab. 
+The Rootstrap Tabs module allows you to create a tabbed interface within sections in the customizer control panel. 
 
+## Create a Tab Group
 
-To create a new tab group:
+There are two different ways to create tabs. In order for the tabs to be created successfully, the panels and sections need to have already been created within 'customize_register' when defining the tabs. To ensure that this has already happened, there is a filter available that fires after the Rootstrap hooks for adding panels and sections. 
+
+To create a new tab group using the filter:
 
 ```
-/* Define our sections and controls */
+add_filter('rootstrap/tabs', function($tabs){
+    
+    // Add a new tabs group
+    $tabs[] = [
 
-$wp_customize->add_section( 'my_section', array(
-    'title' => esc_html__( 'My Section', 'theme' ),
-    'panel' => 'my_panel'
-));
+        // The tabs group title
+        'title' => __('My Tabs Title', 'my-project'),
 
-    $wp_customize->add_setting( 'my_section_setting', array(
-        'sanitize_callback' => 'sanitize_text_field',
-        'transport' => 'postMessage',
-    ));
+        // An array of sections to be added to the tabs group
+        'sections' => [
 
-    $wp_customize->add_control( 'my_section_setting', array(
-        'label' => esc_html__( 'My Setting Label', 'theme' ),
-        'section' => 'my_section',
-        'type' => 'text',
-    ));
+            // the section id
+            'my-section' => [ 
 
-$wp_customize->add_section( 'my_other_section', array(
-    'title' => esc_html__( 'My Other Section', 'theme' ),
-    'panel' => 'my_panel'
-));
+                // the text that displays in the tab
+                'label' => __('Tab 1', 'my-project'),
 
-    $wp_customize->add_setting( 'my_other_section_setting', array(
-        'sanitize_callback' => 'sanitize_text_field',
-        'transport' => 'postMessage',
-    ));
+                // should the section be hidden in the panel?
+                'hide' => false 
+            ],
 
-    $wp_customize->add_control( 'my_other_section_setting', array(
-        'label' => esc_html__( 'My Other Setting Label', 'theme' ),
-        'section' => 'my_other_section',
-        'type' => 'text',
-    ));
+            // the section id
+            'my-other-section' => [
 
-/* Create the tabs */
+                // the text that displays in the tab 
+                'label' => __('Tab 2', 'my-project'), 
 
-tabs( $wp_customize, [
-    'title' => esc_html__( 'My Tabs Title', 'taproot' ),
-    'panel' => 'my_panel',
-    'tabs' => [
-        'my_section' => [
-            'label' => 'Tab 1',
-            'device' => 'desktop'
+                // should the section be hidden in the panel?
+                'hide' => true 
+            ],
+        ]
+    ];
+
+    return $tabs;
+});
+
+```
+If you'd prefer to create the panel, sections, controls and tabs all in one place rather than using the filter, you can also create a new tabs group with the Rootstrap\Tabs\Tabs class directly:
+
+```
+use Rootstrap\Tabs\Tabs;
+use WP_Customize_Preview;
+
+// Inside a customize_register callback,
+// after creating panels, sections, controls, etc
+$my_tabs = new Tabs( WP_Customize_Preview $manager, [
+
+    // The tabs group title
+    'title' => __('My Tabs Title', 'my-project'),
+
+    // An array of sections to be added to the tabs group
+    'sections' => [
+
+        // the section id
+        'my-section' => [ 
+
+            // the text that displays in the tab
+            'label' => __('Tab 1', 'my-project'),
+
+            // should the section be hidden in the panel?
+            'hide' => false 
         ],
-        'my_other_section' => [
-            'label' => 'Tab 2',
-            'device' => 'tablet'
-        ],				
-    ],
-]);
 
+        // the section id
+        'my-other-section' => [
+
+            // the text that displays in the tab 
+            'label' => __('Tab 2', 'my-project'), 
+
+            // should the section be hidden in the panel?
+            'hide' => true 
+        ],
+    ]
+]);
 ```
-The key for each tab in the tabs array is the section id that you want to be in the tab group. The first tab defined in the tabs array will be visible in the panel, while the proceeding tabs will be hidden until opening the tab. 
+## Parameters
 
 The 'title' value will show at the top of the customizer panel for all tabs. If not defined, the title of the first tab section will be used.
 
-The tabs 'label' is the text that displays inside the tab. There's limited space for tabs, so keep this brief.
+The 'sections' parameter is an array of customizer sections to add to the tab group. The key for each section is the section id that you want to add to the tab group. 
 
-The 'device' assigned will activate the device preview when the tab is clicked to open. This is optional. Tabs that are bound to a device will show the device icon in the title section of the customizer control panel. 
+Each section's 'label' is the text that displays inside the tab. There's limited space for tabs, so keep this brief.
 
-If not defining a device, you can pass in the label value instead of an array, like so:
+A section's 'hide' parameter determines whether it will be visible in the panel. Set 'hide' to false to hide the section unless opened from the tabs interface. 
 
-```
-tabs( $wp_customize, [
-    'title' => esc_html__( 'My Tabs Title', 'taproot' ),
-    'panel' => 'my_panel',
-    'tabs' => [
-        'my_section' => 'Tab 1',
-        'my_other_section' => 'Tab 2'
-    ],
-]);
 
-```
+
 
